@@ -1,0 +1,380 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#f9f7ee">
+<meta name="description" content="A scanner catches 90% of damaged parcels. How often is a flagged parcel actually damaged? Sort the shipment and try the wildlife camera challenge.">
+<title>The Red Crate · A hands-on probability lesson</title>
+<style>
+:root{color-scheme:light;--bg:#f9f7ee;--ink:#182b2a;--red:#bf3823;--bright:#ec502e;--pale:#f9e6da;--teal:#14665e;--wash:#e0eee7;--mint:#cce3d7;--rule:#bdc3b6;--mono:'SFMono-Regular',Consolas,'Liberation Mono',monospace;--serif:Georgia,'Times New Roman',serif}
+*{box-sizing:border-box}
+body,h1,h2,p,figure,dl,dd{margin:0}
+body{background:var(--bg);color:var(--ink);font:17px/1.48 -apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;-webkit-font-smoothing:antialiased}
+button,input{font:inherit;color:inherit;accent-color:var(--red)}
+button{background:transparent;border:0;cursor:pointer;touch-action:manipulation}
+button:focus-visible,input:focus-visible{outline:3px solid #126ec1;outline-offset:4px}
+button:disabled{cursor:default}
+.wrap{width:min(1160px,92%);margin:auto}
+header,nav,footer,.row,.brand,.reset,.next,.legend,.figuretitle,.ratio,.entry,.stepper,.meta,.result{display:flex;align-items:center}
+header{justify-content:space-between;border-bottom:1.5px solid var(--ink);min-height:81px;gap:15px}
+.brand{gap:10px;font:700 27px/1 var(--serif);letter-spacing:-1.15px}
+nav{gap:20px}
+nav button{font-size:14px;font-weight:600;display:flex;align-items:center;gap:8px;min-height:44px;padding:0 2px}
+nav button:disabled{color:#67716a}
+nav b{font:600 12px/23px var(--mono);border-radius:50%;border:1px solid currentColor;width:25px}
+nav [aria-current=step] b{color:white;background:var(--red);border-color:var(--red)}
+nav [aria-current=step]{color:var(--red)}
+nav .done b{background:var(--teal);border-color:var(--teal);color:white}
+nav button:not(:disabled):hover,label[for]:hover{text-decoration:underline;text-underline-offset:4px}
+.reset{gap:7px;min-height:44px;font-size:14px;font-weight:600;padding:4px}
+.reset:hover{color:var(--red)}
+.head{margin:clamp(25px,4.5vh,55px) 0 28px}
+h1{font:normal clamp(42px,5vw,69px)/1.06 var(--serif);letter-spacing:-.052em;outline:none;text-wrap:balance}
+h1 i{color:var(--red);padding-right:4px}
+.head p{margin-top:12px;font-size:clamp(17px,1.52vw,20px);max-width:920px;text-wrap:pretty}
+.cols{display:grid;grid-template-columns:minmax(0,1.28fr) minmax(0,1fr);gap:clamp(26px,4.4vw,70px);align-items:center}
+figure{position:relative;border:1.5px solid var(--ink);border-radius:15px;overflow:hidden;background:#fffdf5;min-width:0}
+.stage{background-color:var(--mint);background-image:radial-gradient(#31534829 .85px,transparent .9px);background-size:14px 14px;position:relative}
+.art{display:block;width:100%;height:auto}
+.meta{position:absolute;top:6%;left:4%;right:4%;justify-content:space-between;pointer-events:none}
+.eyebrow,.meta,.figuretitle,.legend,.sub,footer{font:600 12px/1.5 var(--mono);letter-spacing:.075em;text-transform:uppercase}
+.eyebrow{color:var(--red);display:flex;align-items:center;gap:9px;margin-bottom:13px}
+.eyebrow:before{content:"";display:block;width:20px;height:2px;background:currentColor}
+.meta{font-size:11px;letter-spacing:.095em}
+.meta>span{display:flex;align-items:center;gap:7px}
+.indicator{display:inline-block;width:9px;height:9px;background:var(--bright);border-radius:50%;border:1px solid var(--ink)}
+.barcode{height:16px;width:70px;background:repeating-linear-gradient(90deg,var(--ink) 0 1px,transparent 1px 3px,var(--ink) 3px 5px,transparent 5px 8px,var(--ink) 8px 12px,transparent 12px 14px,var(--ink) 14px 15px,transparent 15px 19px)}
+.facts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));padding:19px 8px 20px;border-top:1.5px solid var(--ink)}
+.facts>div{padding:0 12%;border-left:1px solid var(--rule)}
+.facts>div:first-child{border-left:0}
+.facts dt{font:bold clamp(24px,2.35vw,34px)/1.16 var(--serif);letter-spacing:-1px}
+.facts dd{font-size:15px;color:#364844;line-height:1.35;margin-top:5px}
+h2{font:600 clamp(23px,2vw,29px)/1.17 -apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;letter-spacing:-.035em;text-wrap:pretty}
+.prompt>p,.prompt form>p{margin-top:12px}
+.prompt{min-width:0}
+.prediction{display:flex;align-items:baseline;gap:15px;line-height:1;margin:24px 0 8px}
+.prediction output{font:normal clamp(57px,5.3vw,84px)/1 var(--serif);letter-spacing:-.06em;font-variant-numeric:tabular-nums;color:var(--red)}
+.prediction span{font-size:16px;color:#455955}
+input[type=range]{display:block;width:100%;height:40px;margin:0;background:transparent;-webkit-appearance:none;appearance:none;cursor:pointer}
+input[type=range]::-webkit-slider-runnable-track{height:7px;border-radius:99px;background:linear-gradient(90deg,var(--red) 0 var(--fill),#cbd4c9 var(--fill) 100%)}
+input[type=range]::-moz-range-track{height:7px;border-radius:99px;background:linear-gradient(90deg,var(--red) 0 var(--fill),#cbd4c9 var(--fill) 100%)}
+input[type=range]::-webkit-slider-thumb{appearance:none;width:27px;height:27px;border-radius:50%;background:#fffdf4;border:7px solid var(--red);margin-top:-10px;box-shadow:0 1px 2px #132c2930}
+input[type=range]::-moz-range-thumb{width:14px;height:14px;border-radius:50%;background:#fffdf4;border:7px solid var(--red)}
+.scale{display:flex;justify-content:space-between;font:13px/1.3 var(--mono);color:#465b55}
+.next{width:100%;justify-content:center;gap:8px;text-align:left;padding:14px 20px;border-radius:8px;font-weight:650;background:var(--ink);color:white;margin-top:22px;min-height:54px}
+.next:not(:disabled):hover{background:var(--teal)}
+.next:disabled{background:#dce1d8;color:#59655f}
+
+.under{margin-top:12px;color:#52635e;font-size:14px;line-height:1.4}
+footer{font-size:11px;justify-content:space-between;border-top:1px solid var(--rule);padding:17px 0 30px;margin-top:clamp(28px,5vh,65px);color:#4d605a;font-weight:500;gap:15px;flex-wrap:wrap}
+.figuretitle{justify-content:space-between;padding:17px 22px;border-bottom:1px solid var(--ink);background:var(--mint)}
+.figuretitle strong{letter-spacing:.08em}
+.pileview{padding:20px 23px}
+.breakdown{width:100%;text-align:right;border-spacing:0 5px;font-size:15px;font-variant-numeric:tabular-nums}
+.breakdown th,.breakdown td{padding:8px 9px}
+.breakdown tbody th,.breakdown thead th:first-child{text-align:left}
+.breakdown thead{font-size:13px;color:#4f615e}
+.breakdown tbody td{font:600 19px var(--mono)}
+.breakdown tbody tr{background:#f0f0e7}
+.breakdown tbody tr td:last-child{border-radius:0 5px 5px 0}
+.breakdown tbody th{border-radius:5px 0 0 5px}
+.breakdown .hit{background:var(--pale);color:#a22d19}
+.breakdown .pick{outline:2px solid var(--ink);outline-offset:-2px;border-radius:4px}
+.breakdown tfoot th{border-top:1px solid var(--rule);padding-top:10px}
+.breakdown tfoot th:first-child{text-align:left}
+.pileview .legend{margin-top:11px;border-top:1px dashed var(--rule);padding-top:17px;display:flex;justify-content:space-between;gap:8px;letter-spacing:.02em;font-size:11px}
+.legend span{display:inline-flex;align-items:center;gap:7px}
+.red,.green{display:inline-block;width:11px;height:11px;background:var(--red);border-radius:2px;transform:rotate(45deg);flex:none}
+.green{border-radius:50%;background:var(--teal)}
+#marks{width:100%;display:block;margin:10px 0}
+.note{font-size:14px;color:#435954}
+.choices{margin:17px 0 0;display:grid;gap:8px}
+.choice{display:flex;align-items:center;gap:13px;width:100%;border:1px solid #9da99e;padding:11px 14px;min-height:48px;border-radius:8px;text-align:left;line-height:1.25;font-size:16px}
+.choice strong{font:600 16px/1.3 var(--mono);min-width:61px}
+.choice:after{content:'';box-sizing:border-box;border-radius:50%;width:18px;height:18px;border:1.5px solid #758881;margin-left:auto}
+.choice:hover{border-color:var(--ink);background:white}
+.choice[aria-pressed=true]{border-color:var(--red);background:var(--pale);color:#742514}
+.choice[aria-pressed=true]:after{border:5px solid currentColor}
+.choice.right[aria-pressed=true]{border-color:var(--teal);color:#104e49;background:var(--wash)}
+.message:not(:empty){margin-top:15px;padding:13px 16px;border-left:3px solid var(--red);background:var(--pale);border-radius:0 6px 6px 0;font-size:16px;line-height:1.4}
+.message.good{background:var(--wash);border-color:var(--teal)}
+.message b{display:block;margin-bottom:4px}
+.message:empty+.next:disabled{display:none}
+.row{justify-content:space-between;gap:10px}
+.ratio{font:bold 28px/1.3 var(--serif);letter-spacing:-1px;gap:13px;flex-wrap:wrap;margin-top:10px}
+.ratio strong{color:var(--red)}
+.stepper{gap:10px;margin:18px 0 8px}
+.stepper button{font:23px/1 var(--mono);border:1px solid var(--rule);border-radius:6px;height:44px;width:44px}
+.stepper button:hover{background:white}
+.stepper output{font:normal 40px/1 var(--serif);letter-spacing:-2px;color:var(--red);min-width:72px;text-align:center}
+.entry{margin-top:17px;gap:13px;align-items:end}
+.entry>label{display:block;font-size:14px;font-weight:600;flex:1;line-height:1.35}
+.entry input{padding:9px 12px;border-radius:6px;border:1px solid #83958c;width:100%;font:26px/1.2 var(--mono);background:white;margin-top:6px;min-width:0}
+.entry input:disabled{opacity:1;background:var(--wash);color:var(--teal)}
+.entry span{margin-bottom:12px}
+.hint{font-size:15px;font-weight:600;color:var(--teal);text-decoration:underline;padding:12px 0 2px;text-underline-offset:4px}
+ul{padding-left:21px;margin:8px 0;font-size:16px}
+li{margin:5px 0}
+[hidden]{display:none!important}
+@media(max-width:970px){nav{gap:9px}nav button{font-size:13px;gap:5px}.brand{font-size:24px}.facts>div{padding:0 9%}.facts dd{font-size:14px}.pileview{padding:14px}.cols{grid-template-columns:minmax(0,1.16fr) minmax(0,1fr)}}
+@media(max-width:790px){
+.wrap{width:min(610px,92%)}header{gap:0;flex-wrap:wrap;min-height:0;padding-top:8px}nav{width:100%;order:3;justify-content:space-between;margin:7px 0 6px}.head{margin:23px 0 18px}.head p{margin-top:9px;font-size:16px}
+.cols{grid-template-columns:100%;gap:22px}.prompt{padding:0 1px}.facts{padding:13px 3px}.facts>div{padding:0 9%}.facts dt{font-size:25px}.facts dd{margin-top:3px}
+h1{font-size:clamp(36px,7vw,48px)}.eyebrow{margin-bottom:8px}.prediction{margin:12px 0 1px}.prediction output{font-size:54px}.next{margin-top:15px}
+footer{margin-top:25px;padding:14px 0;gap:5px;font-size:10px}
+}
+@media(max-width:490px){body{font-size:16px}.meta,.figuretitle{font-size:10px}.meta{top:7%}.barcode{height:12px;width:51px}.brand svg{width:30px}.brand{font-size:23px}.reset{font-size:13px}nav{gap:2px}nav button{font-size:12px;padding:0;min-height:40px}nav b{width:20px;line-height:18px;font-size:10px}.facts dt{font-size:22px}.facts dd{font-size:13px}.facts>div{padding:0 7%}.pileview{padding:12px}.figuretitle{padding:12px 13px}.breakdown{font-size:14px}.breakdown thead{font-size:12px}.breakdown th,.breakdown td{padding:7px 5px}.breakdown tbody td{font-size:16px}.pileview .legend{font-size:10px}.legend span{gap:5px}.red,.green{width:9px;height:9px}.note{font-size:13px}.ratio{font-size:24px}h2{font-size:22px}.entry{gap:9px}}
+@media(max-width:370px){nav b{display:none}.facts dd{font-size:12px}.facts dt{font-size:20px}.breakdown thead{font-size:11px}.breakdown th,.breakdown td{padding:6px 3px}.figuretitle,.pileview .legend{letter-spacing:0}.meta{font-size:9px}.ratio{font-size:21px}}
+@media(prefers-reduced-motion:no-preference){.head,.cols{animation:in .32s ease-out}.beam{animation:scan 2.2s ease-in-out 2 alternate}.signal{animation:flash 2.2s ease-in-out 2 alternate}@keyframes in{from{opacity:.15;transform:translateY(7px)}}@keyframes scan{0%,15%{transform:translateX(-21px)}85%,100%{transform:translateX(17px)}}@keyframes flash{from{opacity:.32}to{opacity:.95}}}
+@media print{nav,.reset,.next,input[type=range],.hint{display:none}*{print-color-adjust:exact}body{background:white}.cols{display:block}.prompt{margin-top:24px}figure{max-width:500px}.wrap{width:95%}}
+.entry>label{min-width:0}
+footer,.meta,.eyebrow,.figuretitle,.pileview .legend{font-size:12px}
+@media (max-width:490px){nav button{min-height:44px}.meta,.figuretitle,.pileview .legend{letter-spacing:0}.legend{flex-wrap:wrap}.facts dd{font-size:14px}.stepper button{flex-shrink:0}.facts>div{padding:0 6%}.entry input{font-size:23px}}
+@media (max-width:390px){nav b{display:none}.meta,.figuretitle,.pileview .legend{font-size:11px}.barcode{width:36px}.facts dd{font-size:13px}.breakdown th,.breakdown td{padding:6px 2px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+<div class="brand">
+<svg width="36" height="36" viewBox="0 0 40 40" aria-hidden="true" stroke="#182b2a" stroke-width="1.8" stroke-linejoin="round"><path fill="#f95735" d="M3 10 20 2l17 8v20l-17 8L3 30Z"/><path fill="#ffb078" d="m3 10 17-8 17 8-17 8Z"/><path fill="#b33320" d="M20 18v20l17-8V10Z"/><path d="M11 6l17 8v7l3-1v-7L15 5" fill="#ffebcb"/><path stroke="#ffebcb" stroke-width="2.8" d="m11.5 18 0 6m0 2v2"/></svg>
+The Red Crate
+</div>
+<nav aria-label="Lesson steps"></nav>
+<button class="reset" id="restart"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 10a8.5 8.5 0 1 1 .8 6M4 4v6h6"/></svg>Start over</button>
+</header>
+<main id="app"></main>
+<noscript>This lesson needs JavaScript to sort the parcels. Open this file in a browser with JavaScript enabled.</noscript>
+<footer><span>Probability lab &nbsp;/&nbsp; Conditional probability</span><span>Simulated counts &nbsp;·&nbsp; No sign-in</span></footer>
+</div>
+<template id="sorter">
+<svg viewBox="0 0 620 315" class="art" aria-hidden="true" stroke="#182b2a" stroke-linejoin="round" stroke-linecap="round" stroke-width="2.4">
+<defs>
+<pattern id="ribs" width="24" height="32" patternUnits="userSpaceOnUse"><path d="m0 0-24 32M24 0 0 32M48 0 24 32" stroke="#59706b" stroke-width="2"/></pattern>
+<pattern id="roller" width="33" height="26" patternUnits="userSpaceOnUse"><circle cx="13" cy="13" r="8" fill="#fff7df"/><circle cx="13" cy="13" r="2" fill="#182b2a"/></pattern>
+<pattern id="sc" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(33)"><path d="M1 0v6" stroke="#1d3934" stroke-width="1.4"/></pattern>
+<g id="box">
+<path d="M0 22 31 0h95L95 22Z" fill="#ffe5b4"/><path d="M95 22 126 0v77L95 99Z" fill="#bd895c"/><path d="M0 22h95v77H0Z" fill="#edbf85"/>
+<path d="M39 22 70 0h17L56 22v22l-4-3-5 3-4-3-4 3Z" fill="#ffecce" stroke-width="1.5"/>
+<path d="M10 69h34v22H10Z" fill="#fffbee" stroke-width="1.4"/><path d="M15 75h23m-23 5h16m-16 5h8" stroke-width="1.6"/>
+<path d="M107 57V39l-4 8m4-8 4 2m6 9V32l-4 8m4-8 4 2" stroke-width="2.2"/>
+</g>
+</defs>
+<g stroke="#638d7d" stroke-width="1.15" opacity=".68"><path d="M0 292h620M0 302h620M0 282h620M0 190h620M42 48v17m-8-8h16m514 26v18m-9-9h18"/></g>
+<path d="M-10 315v-26h646v26" fill="#5f9181" opacity=".22" stroke="none"/>
+<path d="M65 258v41h28v-41m418 0v41h28v-41" fill="#668a7d"/><path d="M84 266v33m443-33v33" stroke-width="6"/>
+<path d="M-55 241H642l52-57H-3Z" fill="#294643"/><path d="M-55 241H642l52-57H-3Z" fill="url(#ribs)"/>
+<path d="M-5 241h635v31H-5Z" fill="#a0bdb2"/><path d="M-11 245h642v22H-11Z" fill="url(#roller)" stroke-width="1.6"/>
+<path d="M-5 271h635v7H-5Z" fill="#263d39"/>
+<g transform="translate(40 126)"><use href="#box"/></g>
+<g transform="translate(-105 131) scale(.95)"><use href="#box"/></g>
+<path d="M222 218V87l45-31h124v39H258v123Z" fill="#50756c"/>
+<path d="M185 100 234 66h166l-49 34Z" fill="#fbf6df"/>
+<path d="M351 100 400 66v146l-49 33" fill="#85a59a"/>
+<path d="M352 101 400 68v144l-47 29" fill="url(#sc)" stroke="none"/>
+<path d="M185 100h166v145h-37V130h-94v115h-35Z" fill="#f8f5dd"/>
+<rect x="197" y="111" width="18" height="7" rx="3" fill="#14665e"/><path d="M227 114h47m-47 5h27" stroke-width="1.6"/>
+<g transform="translate(227 167) scale(.62)"><use href="#box"/></g>
+<g class="beam"><path d="M263 132v99h14v-99" fill="#fb482d" opacity=".25" stroke="none"/><path d="M270 131v100" stroke="#e93420" stroke-width="3"/></g>
+<path d="M196 200h13m-13 7h13m-13 7h13m117-49h13m-13 7h13m-13 7h13" stroke-width="2"/>
+<path d="M316 120v-10h25v10Z" fill="#264740"/><path d="M320 115h5m5 0h5" stroke="#ffcf78" stroke-width="3"/>
+<path d="M292 81v-6h35v6Z" fill="#182b2a"/><path d="M297 75V63a12.5 12.5 0 0 1 25 0v12Z" fill="#ff6741"/><path d="M303 66v-3a6 6 0 0 1 5-6" stroke="#ffe6c0" stroke-width="3" fill="none"/>
+<path class="signal" d="M289 50l-7-8m27-1V29m19 20 8-9" stroke="#bf3823" stroke-width="3.5"/>
+<path d="M388 235h163l43-32H441Z" fill="#152825" stroke="none" opacity=".72"/>
+<g transform="translate(410 119)">
+<path d="M0 25 37 0h119l-37 25Z" fill="#ff9b73"/>
+<path d="M119 25 156 0v88l-37 25Z" fill="#b53420"/>
+<path d="M0 25h119v88H0Z" fill="#ee502f"/>
+<path d="M5 33h109v72H5Z" fill="none" stroke="#b53420" stroke-width="1.7"/>
+<path d="M0 25 37 0h119v9l-37 25H0Z" fill="#f96948"/><path d="M0 25h119l37-25" fill="none"/>
+<path d="M119 25v9m12 11 14-9v8l-14 9Z" fill="#182b2a"/>
+<rect x="34" y="45" width="50" height="49" rx="6" fill="#fff2cd"/>
+<path d="M59 55v18m0 9v1" stroke-width="7"/>
+</g>
+<path d="M419 88h61l8 17 9-17h66V53H419Z" fill="#182b2a"/><text x="491" y="76" fill="#fffbed" stroke="none" text-anchor="middle" font-family="monospace" font-weight="bold" font-size="17" letter-spacing="2">FLAGGED</text>
+<g fill="none" stroke-width="3"><path d="M425 154h-34m3 19h-15m30 23h-22m-274 97h52m-9-7 9 7-9 7m246-7h52m-9-7 9 7-9 7"/></g>
+</svg>
+</template>
+<template id="trail">
+<svg viewBox="0 0 620 300" class="art" aria-hidden="true" stroke="#182b2a" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round">
+<defs><g id="pine"><path fill="#1c574e" d="M-4 4v-38h-25l19-23h-12l18-26h-12L0-114l16 31H4l18 26H10l19 23H4V4Z"/><path d="M0-80V0m0-58 8-8m-8 21-13-12" fill="none"/></g></defs>
+<circle cx="417" cy="112" r="61" fill="#ffe5a5" stroke="none"/>
+<path d="M0 161 123 66l74 74 52-29 81 70 149-84 141 51v150H0Z" fill="#8eb4a0" stroke="none"/>
+<path d="M0 206 140 133 334 231 561 114l66 15v185H0Z" fill="#548977" stroke="none"/>
+<use href="#pine" transform="translate(20 255) scale(1.7)"/><use href="#pine" transform="translate(102 251) scale(1.3)"/><use href="#pine" transform="translate(180 241) scale(.75)"/><use href="#pine" transform="translate(518 239) scale(1.2)"/><use href="#pine" transform="translate(583 232) scale(1.52)"/>
+<path d="M0 237q74-27 197-9t224-4 199 5v76H0Z" fill="#7bab86"/>
+<ellipse cx="309" cy="261" rx="153" ry="9" fill="#255e4c" stroke="none"/>
+<path d="M293 200q-59 8-92-50-46-64-96-65 8 93 80 148 62 49 124 3Z" fill="#ef532e"/>
+<path d="M122 151q-11-19-17-66 35 1 71 36l-37-5 16 28-34-7 19 31Z" fill="#fff2d6"/>
+<path d="M247 219q-5 11-2 35l28 4 10-10 12-30m49 2v36h26l4-51" fill="#222e2a"/>
+<path d="M228 231q-6-64 60-64h47l20-42 63 30-12 59-5 42h-25l-5-41-65 9-14 35h-26l6-29Z" fill="#f15c31"/>
+<path d="M374 235h29l-2 21h-25Zm-104 2h31l-9 22h-26Z" fill="#222e2a"/>
+<path d="M340 159q24 46 59 66l16-58Z" fill="#fff2d6"/>
+<path d="M336 117l-4-57 43 30q17-4 34 0l33-27 1 66 38 29-46 22-38-4-57-25Z" fill="#ef532e"/>
+<path d="M345 108l-3-32 22 21m54 2 15-20-1 32" fill="#754339"/><path d="M348 137q41-23 66 7l26 5 33 12-38 19-38-4-51-22Z" fill="#fff0d3" stroke="none"/>
+<circle cx="419" cy="125" r="5" fill="#182b2a"/><path d="M466 151h17l-4 12-11-1Z" fill="#182b2a"/>
+<g stroke="#fff8df" stroke-width="4" fill="none"><path d="M251 131v-29h29m-29 97v29h29m175-126h29v29m0 68v29h-29"/></g>
+<path d="M45 265v-10l8 12 8-18m448 32-6-16 13 6 7-14m-380 10 6 11 9-18" fill="none" stroke="#234b3c"/>
+</svg>
+</template>
+<script>
+'use strict';
+const $=id=>document.getElementById(id), app=$('app'), nav=document.querySelector('nav');
+const stages=['Predict','Inspect','Experiment','Transfer'];
+const digit=n=>n.toLocaleString('en-US');
+function counts(p){const damaged=10*p,intact=1000-damaged,hit=9*p,falseAlarm=100-p,flags=hit+falseAlarm;return {damaged,intact,hit,falseAlarm,flags,share:100*hit/flags}}
+function pct(x){return Number(x.toFixed(1))+'%'}
+function initial(){return {stage:0,unlocked:0,guess:50,choice:null,rate:1,found:false,passed:false,hint:false,attempts:0}}
+let s=initial();
+const headline=(title,lead)=>'<div class="head"><h1 tabindex="-1">'+title+'</h1><p>'+lead+'</p></div>';
+const label=(n,name)=>'<div class="eyebrow">0'+n+' / '+name+'</div>';
+const next=(action,disabled=false)=>'<button class="next" id="go" type="button" '+(disabled?'disabled':'')+'>'+action+'</button>';
+function illustration(id,caption,facts){
+return '<figure><div class="stage"><div class="meta"><span><i class="indicator"></i>'+caption+'</span><i class="barcode"></i></div>' + $(id).innerHTML + '</div><dl class="facts">'+facts.map(([a,b])=>'<div><dt>'+a+'</dt><dd>'+b+'</dd></div>').join('')+'</dl></figure>'}
+function range(id,min,max,value,caption){
+return '<input type="range" id="'+id+'" aria-label="'+caption+'" min="'+min+'" max="'+max+'" step="1" value="'+value+'" style="--fill:'+100*(value-min)/(max-min)+'%" aria-valuetext="'+value+' percent">'}
+function fill(el){el.style.setProperty('--fill',100*(el.value-el.min)/(el.max-el.min)+'%');el.setAttribute('aria-valuetext',el.value+' percent')}
+function rack(stage){return '<div class="cols">'+stage+'</div>'}
+function draw(focus=true){
+nav.innerHTML=stages.map((name,i)=>'<button data-step="'+i+'" '+(i>s.unlocked?'disabled':'')+(i===s.stage?' aria-current="step"':i<s.unlocked?' class="done"':'')+'><b aria-hidden="true">'+(i<s.unlocked&&i!==s.stage?'✓':i+1)+'</b>'+name+'</button>').join('');
+[predict,inspect,experiment,transfer][s.stage]();
+if(focus){app.querySelector('h1').focus({preventScroll:true});window.scrollTo(0,0)}
+}
+function move(i){s.stage=i;s.unlocked=Math.max(s.unlocked,i);draw()}
+nav.addEventListener('click',e=>{const b=e.target.closest('button');if(b&&!b.disabled&&(+b.dataset.step!==s.stage||s.stage===3&&s.passed))move(+b.dataset.step)});
+function reset(){s=initial();draw()}
+$('restart').onclick=reset;
+function predict(){
+app.innerHTML=headline('A red flag. <i>A damaged box?</i>','A scanner checks 1,000 parcels. You pick one at random from the red crate holding all the flagged parcels.')+
+rack(illustration('sorter','Depot 01 &nbsp; / &nbsp; Parcel scanner',[
+['10','of the 1,000 parcels are damaged'],['90%','of damaged parcels get flagged'],['10%','of intact parcels get flagged too']
+])+'<section class="prompt">'+label(1,'Make a prediction')+
+'<h2><label for="guess">How likely is your flagged parcel to be damaged?</label></h2><div class="prediction"><output id="estimate" for="guess">'+s.guess+'%</output><span>your estimate</span></div>'+
+range('guess',0,100,s.guess,'Your estimate of damage among flagged parcels')+
+'<div class="scale" aria-hidden="true"><span>0%</span><span>50%</span><span>100%</span></div>'+next('Check my estimate')+
+'<div class="under">Go with your intuition. You’ll get to inspect every flag.</div></section>');
+if(s.unlocked){
+$('guess').disabled=true;
+document.querySelector('.prediction span').textContent='your original estimate';
+document.querySelector('.prompt .under').textContent='Your first estimate stays on record until you start over.';
+$('go').innerHTML='Review the sorting report';
+}
+$('guess').oninput=e=>{s.guess=+e.target.value;$('estimate').textContent=s.guess+'%';fill(e.target)};
+$('go').onclick=()=>move(1)
+}
+function tablePanel(){
+return '<figure><div class="figuretitle"><strong>Sorting report</strong><span>1,000 parcels</span></div><div class="pileview">'+
+'<table class="breakdown" aria-label="Parcels by condition and scanner result"><thead><tr><th scope="col">Condition</th><th scope="col">Flagged</th><th scope="col">Cleared</th><th scope="col">Total</th></tr></thead><tbody id="rows"></tbody><tfoot id="totals"></tfoot></table>'+
+'<div class="legend"><span><i class="red"></i><span id="trueN"></span></span><span><i class="green"></i><span id="falseN"></span></span></div>'+
+'<svg id="marks" viewBox="0 0 490 92" role="img"></svg><div class="note" id="caption"></div></div></figure>'
+}
+function report(p,choice=null){
+const {damaged:d,intact:i,hit:t,falseAlarm:f,flags:a,share}=counts(p);
+const pick=n=>choice===n?' class="pick"':'';
+$('rows').innerHTML='<tr><th scope="row">Damaged</th><td class="hit">'+t+'</td><td>'+(d-t)+'</td><td'+pick(10)+'>'+d+'</td></tr><tr><th scope="row">Intact</th><td>'+f+'</td><td>'+(i-f)+'</td><td>'+i+'</td></tr>';
+$('totals').innerHTML='<tr><th scope="row">Total</th><th'+pick(108)+'>'+a+'</th><th>'+(1000-a)+'</th><th'+pick(1000)+'>1,000</th></tr>';
+$('trueN').textContent=t+' true flags';$('falseN').textContent=f+' false flags';
+const marks=$('marks'), cols=Math.max(27,Math.ceil(a/7)),size=486/cols,lines=Math.ceil(a/cols),height=Math.max(92, Math.ceil(size*lines)+2),y0=(height-size*lines)/2+size/2;
+marks.setAttribute('viewBox','0 0 490 '+height);
+marks.setAttribute('aria-label',a+' flagged parcels, including '+t+' damaged and '+f+' intact.');
+let html='';
+for(let k=0;k<a;k++){
+const x=2+(k%cols+.5)*size, y=y0+Math.floor(k/cols)*size,z=size*.31;
+html+=k<t?'<rect x="'+(x-z)+'" y="'+(y-z)+'" width="'+2*z+'" height="'+2*z+'" rx="1" transform="rotate(45 '+x+' '+y+')" fill="#bf3823"/>':'<circle cx="'+x+'" cy="'+y+'" r="'+z+'" fill="#14665e"/>';
+}
+marks.innerHTML=html;
+$('caption').innerHTML='<b>Inside the red crate</b> · Each mark is one flagged parcel.'+(s.stage===2?'<div class="ratio"><span>'+t+' out of '+a+'</span><strong>'+pct(share)+' damaged</strong></div>':'')
+}
+function feedback(text,ok=false){
+const el=$('feedback');el.className='message'+(ok?' good':'');el.innerHTML=text;
+}
+function inspect(){
+app.innerHTML=headline('Which pile <i>are you in?</i>','You estimated <b>'+s.guess+'%</b>. The scanner caught 9 of the 10 damaged parcels. It also flagged 99 of the 990 intact ones.')+
+rack(tablePanel()+'<section class="prompt">'+label(2,'Choose a denominator')+
+'<h2>9 damaged parcels in the red crate. Out of how many?</h2>'+
+'<div class="choices" role="group" aria-label="Choose the group you drew your parcel from">'+[[10,'All damaged parcels'],[1000,'All scanned parcels'],[108,'All flagged parcels']].map(([n,c])=>'<button class="choice '+(n===108?'right':'')+'" aria-pressed="false" data-n="'+n+'"><strong>'+digit(n)+'</strong>'+c+'</button>').join('')+'</div><div class="message" id="feedback" role="status"></div>'+next('Change the shipment',true)+'</section>');
+report(1);
+function choose(n){
+s.choice=n;
+document.querySelectorAll('.choice').forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.n===n)));
+report(1,n);
+if(n===10)feedback('<b>9 / 10 = 90% answers a different question.</b>You’ve picked the damaged pile. This tells you how often damaged parcels get flagged. Which pile did you draw from?');
+if(n===1000)feedback('<b>9 / 1,000 = 0.9% counts the whole shipment.</b>That gives the chance of being both damaged and flagged before sorting. Your parcel is already in the red crate. Try again.');
+if(n===108){
+const line=s.guess===90?'Your 90% estimate describes the reverse question.':s.guess<=9&&s.guess>=8?'Your estimate was within one percentage point.':'Your estimate was '+s.guess+'%.';
+feedback('<b>9 / (9 + 99) = 8.3% damaged.</b>'+line+' Only 1% started out damaged. Even a small false alarm rate can fill the crate when intact parcels are so common.',true)}
+$('go').disabled=n!==108;
+}
+document.querySelectorAll('.choice').forEach(b=>b.onclick=()=>choose(+b.dataset.n));
+if(s.choice)choose(s.choice);
+$('go').onclick=()=>move(2)
+}
+function experiment(){
+app.innerHTML=headline('Same scanner. <i>Different odds.</i>','Keep both scanner rates fixed. Change the <b>base rate</b>, the percentage of parcels damaged before they reach the scanner.')+
+rack(tablePanel()+'<section class="prompt">'+label(3,'Find the tipping point')+
+'<h2>Can you make exactly half of the flagged parcels damaged?</h2>'+
+'<div class="row"><label for="rate"><b>Damage rate</b></label><div class="stepper"><button id="minus" aria-label="One percentage point less">−</button><output id="base" for="rate"></output><button id="plus" aria-label="One percentage point more">+</button></div></div>'+
+range('rate',1,25,s.rate,'Percent damaged before scanning')+
+'<div class="scale"><span>1%</span><span>13%</span><span>25%</span></div><div class="message" id="feedback" role="status"></div>'+next('Try the field test',!s.found)+'</section>');
+function update(n){
+n=Math.min(25,Math.max(1,n));s.rate=n;
+$('rate').value=n;fill($('rate'));$('base').textContent=n+'%';
+$('minus').disabled=n===1;$('plus').disabled=n===25;
+const {hit:t,falseAlarm:f,share}=counts(n);
+report(n);
+if(n===10)s.found=true;
+if(n===10)feedback('<b>Exactly half. 90 true flags, 90 false flags.</b>100 damaged × 90% = 90. The other 900 × 10% also gives 90. The scanner stayed the same. The chance of damage given a flag rose from 8.3% to 50%.',true);
+else feedback('<b>'+t+' true flags, '+f+' false flags. '+pct(share)+' damaged.</b>'+(s.found?'You found the balance at 10%. Keep exploring or try the field test.':(n<10?'Raise':'Lower')+' the damage rate until the true and false counts match. Each percentage point up adds 9 true flags and removes 1 false flag.'),s.found);
+$('go').disabled=!s.found;
+}
+$('rate').oninput=e=>update(+e.target.value);$('minus').onclick=()=>update(s.rate-1);$('plus').onclick=()=>update(s.rate+1);
+$('go').onclick=()=>move(3);update(s.rate)
+}
+function transfer(){
+app.innerHTML=headline('From parcels <i>to foxes.</i>','A trail camera took 500 photos. Its software tagged some as “fox.” A ranger opens a random tagged photo.')+
+rack(illustration('trail','Field 02 &nbsp; / &nbsp; Trail camera',[
+['25','of the 500 photos show a fox'],['80%','of fox photos get tagged'],['4%','of photos without a fox get tagged too']
+])+'<section class="prompt">'+label(4,'Field test')+
+'<form id="test"><h2>How many tagged photos actually show a fox?</h2><p>Use counts from the full batch. Keep the fraction unsimplified.</p>'+
+'<div class="entry"><label>True fox tags<input name="hits" type="number" inputmode="numeric" id="hits" placeholder="?" min="0" max="500" required></label><span>out of</span><label>All tagged photos<input type="number" inputmode="numeric" id="all" placeholder="?" min="1" max="500" required></label></div>'+
+'<button class="hint" type="button" id="hint" aria-expanded="false" aria-controls="clues">Show a hint</button><div id="clues" hidden class="under">Multiply 25 by 80% for the true tags. Then take 4% of the other 475 photos. Both groups enter the tagged album.</div>'+
+'<div class="message" role="status" id="feedback"></div><button class="next" id="check" type="submit">Check my counts'+'</button></form></section>');
+const showHint=show=>{$('clues').hidden=!show;$('hint').textContent=show?'Hide hint':'Show a hint';$('hint').setAttribute('aria-expanded',String(show));if(show)s.hint=true};
+$('hint').onclick=()=>showHint($('clues').hidden);
+function success(){
+s.passed=true;
+$('hits').value=20;$('all').value=39;
+$('hits').disabled=$('all').disabled=true;
+$('hint').hidden=$('clues').hidden=true;
+feedback('<b>20 of 39 tagged photos = 51.3%.</b>20 fox photos were tagged. So were 19 of the 475 photos without a fox. The 80% applies to the 25 fox photos, not the 39 tagged ones.<br><br><strong>Takeaway</strong> · Start with what you already know. That defines the pile you count from.',true);
+$('check').innerHTML='See my results';$('check').type='button';$('check').onclick=summary;
+}
+$('test').onsubmit=e=>{
+e.preventDefault();if(s.passed)return;
+s.attempts++;
+const t=+$('hits').value,a=+$('all').value;
+if(t===20&&a===39){success();return}
+if(t>a)feedback('<b>A part can’t be larger than its group.</b>The first box counts only the true tags. The second includes both true and false tags.');
+else if(t===25)feedback('<b>25 includes foxes the software missed.</b>Only 80% of those photos were tagged. How many made it into the tagged album?');
+else if(t===19)feedback('<b>You counted the false tags.</b>The first box asks for real fox photos that were tagged. Use the detection rate for the fox group.');
+else if(t!==20)feedback('<b>Start with the true tags.</b>Out of 25 fox photos, 80% are tagged. Work out that count for the first box.');
+else if(a===25)feedback('<b>You’re measuring detection.</b>20 out of 25 is how often fox photos get tagged. Now count all the photos in the tagged album, including false tags.');
+else if(a===500)feedback('<b>500 is the whole camera roll.</b>You already know the ranger opened a tagged photo. Filter out the untagged ones.');
+else if(a===20)feedback('<b>The software made false alarms too.</b>Find 4% of 475. Add those tags to the 20 true tags.');
+else if(a===40)feedback('<b>Check the group behind that 4%.</b>It applies to the 475 photos without a fox, not to all 500. Add the false tags to the 20 true ones.');
+else feedback('<b>20 true tags is right.</b>The full tagged album also contains 4% of the 475 photos without a fox. Add those false tags.');
+};
+if(s.passed)success()
+}
+function summary(){
+app.innerHTML=headline('Count the <i>right pile.</i>','The word “given” tells you where to look. In both cases, an alert was already on the screen.')+
+rack('<figure><div class="figuretitle"><strong>Your field notes</strong><span>04 / 04</span></div><div class="pileview"><div class="eyebrow">Parcel scanner</div><h2>You predicted '+s.guess+'%. It was 8.3%.</h2><p class="under">9 damaged among 108 flagged. A 90% detection rate describes a different pile.</p><hr style="border:0;border-top:1px dashed #9daa9f;margin:19px 0"><div class="eyebrow">Tipping point</div><h2>10% damaged → 50% of flags true</h2><p class="under">90 damaged and 90 intact parcels entered the red crate.</p><hr style="border:0;border-top:1px dashed #9daa9f;margin:19px 0"><div class="eyebrow">Field test</div><h2>20 of 39 tags were true.</h2><p class="under">'+s.attempts+' attempt'+(s.attempts===1?'':'s')+' · '+(s.hint?'Hint used':'No hint used')+'</p></div></figure>'+
+'<section class="prompt">'+label(4,'Lesson complete')+'<h2>What made the difference?</h2><p>For “damaged given flagged,” start with every flagged parcel. For “flagged given damaged,” start with every damaged parcel.</p><div class="message good"><b>Chance of damage given a flag</b>True flags ÷ (true flags + false flags)</div><p>Next time you see a detection rate, ask how common the target is and how often everything else triggers an alert.</p>'+next('Try again from the start')+'</section>');
+$('go').onclick=reset;app.querySelector('h1').focus({preventScroll:true});window.scrollTo(0,0);
+}
+draw(false);
+</script>
+</body>
+</html>
